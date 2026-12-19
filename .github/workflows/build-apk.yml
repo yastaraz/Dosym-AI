@@ -32,11 +32,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+            - name: Build APK
         run: |
-          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
-          cd "$PROJECT_DIR"
-          gradle assembleDebug
+          echo "Checking Android project..."
+
+          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
+            echo "ERROR: settings.gradle not found"
+            exit 1
+          fi
+
+          if [ ! -f app/build.gradle ] && [ ! -f app/build.gradle.kts ]; then
+            echo "ERROR: Android app module not found"
+            exit 1
+          fi
+
+          gradle :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
