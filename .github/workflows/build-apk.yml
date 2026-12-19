@@ -1,33 +1,45 @@
 name: Build DOSYM AI APK
 
 on:
-workflow_dispatch:
-push:
-branches: [ main ]
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
+  build:
+    runs-on: ubuntu-latest
 
-  - name: Show project structure
-    run: |
-      echo "=== FILES ==="
-      find . -maxdepth 5 -type f | sort
-      echo "=== SETTINGS ==="
-      cat settings.gradle
-      echo "=== ROOT BUILD ==="
-      cat build.gradle
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Check Gradle tasks
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Show project structure
+        run: |
+          echo "=== FILES ==="
+          find . -maxdepth 5 -type f | sort
+          echo "=== SETTINGS ==="
+          find . -name settings.gradle -o -name settings.gradle.kts
 
-  - uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.9'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - run: gradle tasks --all
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DOSYM-AI-APK
+          path: "**/build/outputs/apk/debug/*.apk"
