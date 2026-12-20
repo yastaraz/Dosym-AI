@@ -15,6 +15,12 @@
 Для первого запуска нужен совместимый Android `.task`-артефакт. Выбирай модель, явно опубликованную для MediaPipe LLM Inference / Android. На POCO F5 Pro разумно начинать с компактной модели 2B–4B; скорость и качество зависят от памяти и конкретной сборки.
 
 ## Сборка APK
+Готовый APK собирается автоматически через GitHub Actions:
+1. Запушить изменения в ветку `main`.
+2. Открыть **Actions → Build DOSYM AI APK**.
+3. Скачать артефакт `DOSYM-AI-APK/app-debug.apk`.
+
+Локальная сборка:
 1. Установи Android Studio на компьютер.
 2. Открой в Android Studio папку `DOSYM_AI_Android`.
 3. Дождись Gradle Sync и установи Android SDK 35, если Android Studio попросит.
